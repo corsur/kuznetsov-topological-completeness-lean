@@ -1,6 +1,7 @@
 # Machine-Verified Lean 4 Disproof of Kuznetsov's Problem (and Point-Free Localic Extension)
 
 [![Verify Lean 4 Proofs](https://github.com/corsur/kuznetsov-topological-completeness-lean/actions/workflows/ci.yml/badge.svg)](https://github.com/corsur/kuznetsov-topological-completeness-lean/actions/workflows/ci.yml)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25142563.svg)](https://doi.org/10.5281/zenodo.25142563)
 
 A standalone, Mathlib-only Lean 4 formalization (`v4.33.0-rc2` + Mathlib `51e6992e`) resolving:
 1. **Kuznetsov's Problem (1974/1975; Holliday 2024, Question 6.3.9):** There exists a consistent, primitive-recursively axiomatized 6-variable intermediate logic `IPC + towerAx marks` and a 4-variable formula `(marks 0).absent` that is syntactically underivable yet valid on every topological space (`disproof : ¬ statementProp`, 1,186 lines, independently checked by the Rust `nanoda` kernel across 6,373 declarations).
