@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Verify immutable SHA-256 digests and diff integrity
         run: |
@@ -30,7 +30,7 @@ jobs:
           EOF
 
       - name: Build and verify with Lean 4 + Mathlib cache
-        uses: leanprover/lean-action@4f7776c90c9f01e1c16f0c0b8447a939e48e66d0 # v1-beta
+        uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
         with:
           build-args: Kuznetsov
           use-github-cache: true
