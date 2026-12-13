@@ -1,0 +1,48 @@
+name: Verify Lean 4 Proofs
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Verify immutable SHA-256 digests and diff integrity
+        run: |
+          echo "7cfa2204031e4b5f819e4370a358a163f396269a642436e2fc489cddfb083189  originals/Statement.lean" | sha256sum -c -
+          echo "3fda634e62374beda2b93575bab9763d64acbc89e1bae08e9cd3df1c7d5a45e2  originals/Proof.lean" | sha256sum -c -
+          cmp -s originals/Statement.lean Kuznetsov/Statement.lean
+          # Verify Kuznetsov/Proof.lean differs from originals/Proof.lean strictly by `import Kuznetsov.Statement`
+          python3 - <<'EOF'
+          from pathlib import Path
+          orig = Path("originals/Proof.lean").read_text()
+          mod = Path("Kuznetsov/Proof.lean").read_text()
+          assert mod.replace("import Kuznetsov.Statement\n", "", 1) == orig, "Kuznetsov/Proof.lean diverged from originals/Proof.lean!"
+          print("Integrity check passed: Kuznetsov/Proof.lean matches originals/Proof.lean verbatim (+ 1 import line).")
+          EOF
+
+      - name: Build and verify with Lean 4 + Mathlib cache
+        uses: leanprover/lean-action@4f7776c90c9f01e1c16f0c0b8447a939e48e66d0 # v1-beta
+        with:
+          build-args: Kuznetsov
+          use-github-cache: true
+
+      - name: Confirm strictly standard axioms (zero sorry)
+        run: |
+          OUTPUT="$(lake env lean Kuznetsov/Verify.lean 2>&1)"
+          echo "$OUTPUT"
+          if echo "$OUTPUT" | grep -qE "sorryAx|Lean\.ofReduceBool|Lean\.trustCompiler"; then
+            echo "Forbidden axiom detected!"
+            exit 1
+          fi
+          echo "$OUTPUT" | grep -q "'disproof' depends on axioms: \[propext, Classical.choice, Quot.sound\]"
+          echo "$OUTPUT" | grep -q "'KuznetsovLocalic.localic_incompleteness' depends on axioms: \[propext, Classical.choice, Quot.sound\]"
+          echo "$OUTPUT" | grep -q "'KuznetsovLocalic.disproof_via_localic' depends on axioms: \[propext, Classical.choice, Quot.sound\]"
